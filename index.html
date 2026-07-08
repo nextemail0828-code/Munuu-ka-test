@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Munuu ka test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #0c0c0c 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-attachment: fixed;
+        }
+        
+        .container {
+            background: rgb(18, 14, 14);
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+            max-height: 85vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #ff0000;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffffff 0%, #ff0051 100%);
+            transition: width 0.3s ease;
+        }
+        
+        .question-counter {
+            text-align: center;
+            color: #ff0000;
+            font-size: 14px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .question-container {
+            margin-bottom: 30px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            color: #ffffff;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #eb0000;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #131313;
+            font-size: 16px;
+            color: #ff0000;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .option:active {
+            transform: scale(0.98);
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        .option.correct {
+            border-color: #10b981;
+            background: #10b981;
+            color: white;
+        }
+        
+        .option.incorrect {
+            border-color: #ff9d9d;
+            background: #ef4444;
+            color: white;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: space-between;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+        
+        button:active {
+            transform: scale(0.97);
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, #ffffff 0%, #ff0202 100%);
+            color: rgb(255, 255, 255);
+            flex: 1;
+        }
+        
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(26, 46, 132, 0.3);
+        }
+        
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-prev {
+             background: linear-gradient(135deg, #ff0707 0%, #ffffff 100%);
+            color: #000000;
+        }
+        
+        .btn-prev:hover {
+            background: #a50f0f;
+        }
+        
+        .results-container {
+            text-align: center;
+        }
+        
+        .score-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #3247a5;
+            margin-bottom: 20px;
+        }
+        
+        .score-text {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .btn-restart {
+            background: linear-gradient(135deg, #f2f2f2 0%, #e93cec 100%);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(161, 170, 210, 0.3);
+        }
+ 
+        .hidden {
+            display: none;
+        }
+ 
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .container {
+                padding: 20px;
+                border-radius: 10px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+                margin-bottom: 8px;
+            }
+            
+            .header p {
+                font-size: 13px;
+            }
+            
+            .question-text {
+                font-size: 16px;
+                margin-bottom: 20px;
+                line-height: 1.5;
+            }
+            
+            .option {
+                padding: 14px 16px;
+                font-size: 15px;
+                min-height: 50px;
+                display: flex;
+                align-items: center;
+            }
+            
+            .buttons {
+                flex-direction: column-reverse;
+                gap: 10px;
+            }
+            
+            button {
+                padding: 14px 20px;
+                font-size: 15px;
+                min-height: 48px;
+                border-radius: 6px;
+            }
+            
+            .question-counter {
+                font-size: 13px;
+            }
+            
+            .progress-bar {
+                height: 6px;
+                margin-bottom: 20px;
+            }
+        }
+ 
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 16px;
+                border-radius: 8px;
+                max-width: 100%;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+                margin-bottom: 6px;
+            }
+            
+            .header p {
+                font-size: 12px;
+            }
+            
+            .progress-bar {
+                height: 5px;
+                margin-bottom: 18px;
+            }
+            
+            .question-counter {
+                font-size: 12px;
+                margin-bottom: 16px;
+            }
+            
+            .question-text {
+                font-size: 15px;
+                margin-bottom: 18px;
+                line-height: 1.5;
+            }
+            
+            .options {
+                gap: 10px;
+            }
+            
+            .option {
+                padding: 13px 14px;
+                font-size: 14px;
+                min-height: 48px;
+                border-radius: 6px;
+            }
+            
+            .buttons {
+                margin-top: 20px;
+                gap: 8px;
+            }
+            
+            button {
+                padding: 12px 16px;
+                font-size: 14px;
+                min-height: 48px;
+                border-radius: 6px;
+            }
+            
+            .btn-next::before,
+            .btn-prev::before {
+                content: '';
+            }
+            
+            .btn-next, .btn-prev {
+                font-weight: 600;
+            }
+            
+            .score-display {
+                font-size: 42px;
+                margin-bottom: 16px;
+            }
+            
+            .score-text {
+                font-size: 16px;
+                margin-bottom: 24px;
+            }
+        }
+ 
+        @media (max-width: 360px) {
+            .container {
+                padding: 14px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .question-text {
+                font-size: 14px;
+                margin-bottom: 16px;
+            }
+            
+            .option {
+                padding: 12px 12px;
+                font-size: 13px;
+                min-height: 45px;
+            }
+            
+            button {
+                padding: 11px 14px;
+                font-size: 13px;
+                min-height: 45px;
+            }
+            
+            .score-display {
+                font-size: 38px;
+            }
+        }
+ 
+        /* Landscape mode */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .container {
+                padding: 15px;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            
+            .header {
+                margin-bottom: 15px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+                margin-bottom: 4px;
+            }
+            
+            .question-text {
+                font-size: 14px;
+                margin-bottom: 12px;
+            }
+            
+            .options {
+                gap: 8px;
+            }
+            
+            .option {
+                padding: 10px 12px;
+                font-size: 13px;
+                min-height: 40px;
+            }
+            
+            .buttons {
+                margin-top: 12px;
+                gap: 8px;
+            }
+            
+            button {
+                padding: 10px 14px;
+                font-size: 13px;
+                min-height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Munuuu ka test😼</h1>
+            
+        </div>
+        
+        <div id="quizContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="question-counter">
+                <span id="questionNumber">1</span> / <span id="totalQuestions">60</span>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn-prev" id="prevBtn" onclick="previousQuestion()">← Previous</button>
+                <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Next →</button>
+            </div>
+        </div>
+        
+        <div id="resultsContainer" class="results-container hidden">
+            <div class="score-display" id="scoreDisplay"></div>
+            <div class="score-text" id="scoreText"></div>
+            <button class="btn-restart" onclick="restartQuiz()">dubaroo dooo</button>
+        </div>
+    </div>
+ 
+    <script>
+        const questions = [
+            {
+        question: "What is a haloalkane?",
+        options: ["An alkane with halogen substituent", "An alkene with halogen", "A halogen compound only", "An aromatic compound"],
+        correct: 0
+    },
+    {
+        question: "The general formula of alkyl halides is:",
+        options: ["CnH2nX", "CnH2n+2X", "CnHnX", "CnH2n-2X"],
+        correct: 1
+    },
+    {
+        question: "Which is a secondary haloalkane?",
+        options: ["CH3CH2Br", "(CH3)2CHBr", "(CH3)3CBr", "C6H5Br"],
+        correct: 1
+    },
+    {
+        question: "Chloroform (CHCl3) is also known as:",
+        options: ["Carbon tetrachloride", "Trichloromethane", "Dichloromethane", "Chloromethane"],
+        correct: 1
+    },
+    {
+        question: "Haloarenes are compounds where halogens are attached to:",
+        options: ["Alkane chain", "Benzene ring", "Alkene", "Carbonyl group"],
+        correct: 1
+    },
+    {
+        question: "What is the IUPAC name of C6H5Cl?",
+        options: ["Benzyl chloride", "Chlorobenzene", "Phenyl chloride", "Chlorophenol"],
+        correct: 1
+    },
+    {
+        question: "C-X bond in haloalkanes is formed by:",
+        options: ["Ionic bond", "Covalent bond", "Hydrogen bond", "Metallic bond"],
+        correct: 1
+    },
+    {
+        question: "Haloalkanes are generally:",
+        options: ["Liquids and gases", "Liquids and solids", "Gases only", "Insoluble in water"],
+        correct: 1
+    },
+    {
+        question: "Which halogen forms the strongest C-X bond?",
+        options: ["Fluorine", "Chlorine", "Bromine", "Iodine"],
+        correct: 0
+    },
+    {
+        question: "Alkyl halides can be prepared from alcohols using:",
+        options: ["HX acid", "X2 halogen only", "Oxygen", "Nitrogen"],
+        correct: 0
+    },
+    {
+        question: "The boiling point of alkyl halides increases with:",
+        options: ["Decreasing chain length", "Increasing atomic mass of halogen", "Decreasing molecular weight", "Both A and B"],
+        correct: 3
+    },
+    {
+        question: "Which is most inert towards substitution reactions?",
+        options: ["Alkyl halides", "Haloarenes", "Allylic halides", "Benzylic halides"],
+        correct: 1
+    },
+    {
+        question: "DDT is used as:",
+        options: ["Medicine", "Pesticide", "Food preservative", "Fertilizer"],
+        correct: 1
+    },
+    {
+        question: "Freons are used as:",
+        options: ["Fertilizers", "Refrigerants", "Pesticides", "Dyes"],
+        correct: 1
+    },
+    {
+        question: "Haloalkanes undergo nucleophilic substitution with:",
+        options: ["NaOH solution", "Water", "Alcohols", "All of these"],
+        correct: 3
+    },
+    {
+        question: "When CH3Br reacts with NaOH, the product is:",
+        options: ["CH3OH (methanol)", "CH2=CH2 (ethene)", "CH4 (methane)", "CH3CHO"],
+        correct: 0
+    },
+    {
+        question: "The reaction of alkyl halides with KOH in alcohol gives:",
+        options: ["Alcohols", "Alkenes", "Alkanes", "Ethers"],
+        correct: 1
+    },
+    {
+        question: "What is the main difference between haloalkanes and haloarenes?",
+        options: ["Different functional groups", "Different reactivity due to aromatic stability", "Different boiling points", "Different colors"],
+        correct: 1
+    },
+    {
+        question: "Chlorobenzene is more stable than chloroethane because:",
+        options: ["More molecular weight", "Aromatic ring provides stability", "Stronger C-Cl bond", "More electrons"],
+        correct: 1
+    },
+    {
+        question: "Which haloalkane is used as an anesthetic?",
+        options: ["CH3Cl", "CHCl3 (chloroform)", "CCl4", "C2H5Br"],
+        correct: 1
+    },
+    {
+        question: "The reaction of alkyl halides with AgNO3 in ethanol is called:",
+        options: ["Substitution", "Elimination", "Ionization", "Esterification"],
+        correct: 2
+    },
+    {
+        question: "Iodoform test is given by:",
+        options: ["Chloroalkanes", "Bromoalkanes", "Iodoalkanes", "Compounds with CH3CO- group"],
+        correct: 3
+    },
+    {
+        question: "Which halogen is most electronegative?",
+        options: ["F", "Cl", "Br", "I"],
+        correct: 0
+    },
+    {
+        question: "Alkyl halides show polarity due to:",
+        options: ["Electronegativity difference", "Atomic size", "Metallic character", "Atomic number"],
+        correct: 0
+    },
+    {
+        question: "The C-Cl bond in CH3Cl is:",
+        options: ["Polar covalent", "Nonpolar covalent", "Ionic", "Dative"],
+        correct: 0
+    },
+    {
+        question: "Grignard reagent is formed from:",
+        options: ["Alcohol and Mg", "Alkyl halide and Mg", "Alkene and Mg", "Aromatic ring and Mg"],
+        correct: 1
+    },
+    {
+        question: "What happens when CH3CH2Br reacts with Zn metal?",
+        options: ["Forms dimer", "Alkene is formed", "Alkane is formed", "No reaction"],
+        correct: 0
+    },
+    {
+        question: "The most commonly used haloalkane in the laboratory is:",
+        options: ["CH3I", "CH3Br", "CCl4", "C2H5Cl"],
+        correct: 1
+    },
+    {
+        question: "Haloarenes are generally:",
+        options: ["Liquids", "Gases", "Solids or liquids", "Always solids"],
+        correct: 2
+    },
+    {
+        question: "What is the effect of halogens on benzene reactivity?",
+        options: ["Increases reactivity", "Decreases reactivity", "No effect", "Makes it more acidic"],
+        correct: 1
+    },
+    
+    // ===== SOLUTIONS (29 questions) =====
+    {
+        question: "What is a solution?",
+        options: ["A mixture of two substances", "A homogeneous mixture of solute and solvent", "A pure substance only", "A colloid"],
+        correct: 1
+    },
+    {
+        question: "A saturated solution is one where:",
+        options: ["All solute dissolves", "No more solute can dissolve at that temperature", "Very dilute", "Contains two solvents"],
+        correct: 1
+    },
+    {
+        question: "Molarity is the number of moles of solute in:",
+        options: ["1 kg of solvent", "1 liter of solution", "100 mL of solvent", "1 kg of solution"],
+        correct: 1
+    },
+    {
+        question: "Molality is the number of moles of solute in:",
+        options: ["1 liter of solution", "1000 grams of solution", "1000 grams of solvent", "1 mL of solvent"],
+        correct: 2
+    },
+    {
+        question: "What is a mole fraction?",
+        options: ["Mass of solute / Total mass", "Moles of component / Total moles", "Grams of solute / 100g solvent", "Density ratio"],
+        correct: 1
+    },
+    {
+        question: "According to Henry's Law, as pressure increases, gas solubility:",
+        options: ["Decreases", "Increases", "Remains the same", "Becomes zero"],
+        correct: 1
+    },
+    {
+        question: "Why do cold drinks remain fizzy longer when refrigerated?",
+        options: ["Temperature increases gas solubility", "Temperature decreases gas solubility", "Pressure increases", "Density changes"],
+        correct: 1
+    },
+    {
+        question: "Raoult's Law relates:",
+        options: ["Temperature and pressure", "Vapor pressure and mole fraction", "Mass and volume", "Density and molarity"],
+        correct: 1
+    },
+    {
+        question: "When salt is added to water, what happens to vapor pressure?",
+        options: ["Increases", "Decreases", "Remains same", "Becomes zero"],
+        correct: 1
+    },
+    {
+        question: "Colligative properties depend on:",
+        options: ["Type of solute", "Molar mass of solute", "Number of solute particles", "Chemical properties of solute"],
+        correct: 2
+    },
+    {
+        question: "Which is a colligative property?",
+        options: ["Color", "Odor", "Boiling point elevation", "Reactivity"],
+        correct: 2
+    },
+    {
+        question: "When a non-volatile solute is added to water, the boiling point:",
+        options: ["Decreases", "Increases", "Remains same", "Becomes 100°C"],
+        correct: 1
+    },
+    {
+        question: "When a solute is added to water, the freezing point:",
+        options: ["Increases", "Decreases", "Remains same", "Becomes positive"],
+        correct: 1
+    },
+    {
+        question: "The freezing point of pure water is:",
+        options: ["0 K", "0°C", "100°C", "-10°C"],
+        correct: 1
+    },
+    {
+        question: "The boiling point of pure water is:",
+        options: ["0°C", "100°C", "273 K", "-10°C"],
+        correct: 1
+    },
+    {
+        question: "What is osmotic pressure?",
+        options: ["Pressure on cell wall", "Pressure exerted by solute particles", "Pressure of gas above solution", "Atmospheric pressure"],
+        correct: 1
+    },
+    {
+        question: "A semipermeable membrane allows:",
+        options: ["Only large molecules to pass", "Only solvent molecules to pass", "Both solute and solvent", "Neither to pass"],
+        correct: 1
+    },
+    {
+        question: "An isotonic solution has:",
+        options: ["Different osmotic pressure than cell", "Same osmotic pressure as cell", "No osmotic pressure", "Low concentration"],
+        correct: 1
+    },
+    {
+        question: "In a hypertonic solution, cells will:",
+        options: ["Swell up", "Shrivel", "Remain unchanged", "Divide faster"],
+        correct: 1
+    },
+    {
+        question: "In a hypotonic solution, cells will:",
+        options: ["Shrivel", "Swell and may burst", "Remain unchanged", "Die immediately"],
+        correct: 1
+    },
+    {
+        question: "The Van't Hoff factor (i) for NaCl is approximately:",
+        options: ["0.5", "1", "2", "4"],
+        correct: 2
+    },
+    {
+        question: "If a substance doesn't dissociate, its Van't Hoff factor is:",
+        options: ["0", "1", "2", "Infinity"],
+        correct: 1
+    },
+    {
+        question: "Which type of solution shows no deviation from Raoult's Law?",
+        options: ["Real solution", "Ideal solution", "Colloid", "Suspension"],
+        correct: 1
+    },
+    {
+        question: "What is the SI unit of molarity?",
+        options: ["mol/L", "mol/kg", "mol/mL", "mol/m³"],
+        correct: 0
+    },
+    {
+        question: "When sugar is added to water at constant temperature, which property changes?",
+        options: ["Color", "Density", "Molecular weight", "Atomic number"],
+        correct: 1
+    },
+    {
+        question: "The mass percentage is calculated as:",
+        options: ["(solute mass / solvent mass) × 100", "(solute mass / solution mass) × 100", "(solvent mass / solution mass) × 100", "(solution mass / solute mass) × 100"],
+        correct: 1
+    },
+    {
+        question: "A dilute solution is one that:",
+        options: ["Contains maximum solute", "Contains very little solute", "Is saturated", "Has high density"],
+        correct: 1
+    },
+    {
+        question: "What is the relationship between solubility and temperature for most solids?",
+        options: ["Decreases with temperature", "Increases with temperature", "No relationship", "Becomes negative"],
+        correct: 1
+    },
+    {
+        question: "Osmosis occurs across a semipermeable membrane due to:",
+        options: ["Pressure difference", "Temperature difference", "Difference in solute concentration", "Electric field"],
+        correct: 2
+    },
+            {
+                question: "Do you like me ?👉👈",
+                options: ["yes", "yess", "yesss", "yessss"],
+                correct: 3
+            }
+        ];
+ 
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(null);
+        let quizComplete = false;
+ 
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionText').innerHTML = q.question;
+            document.getElementById('questionNumber').innerHTML = currentQuestion + 1;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = option;
+                
+                if (answers[currentQuestion] === index) {
+                    optionDiv.classList.add('selected');
+                }
+                
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            updateProgressBar();
+            updateButtons();
+        }
+ 
+        function selectOption(index) {
+            answers[currentQuestion] = index;
+            loadQuestion();
+        }
+ 
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+ 
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+ 
+        function updateProgressBar() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+ 
+        function updateButtons() {
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.innerHTML = 'Submit';
+            } else {
+                nextBtn.innerHTML = 'Next →';
+            }
+        }
+ 
+        function showResults() {
+            quizComplete = true;
+            let score = 0;
+            
+            answers.forEach((answer, index) => {
+                if (answer === questions[index].correct) {
+                    score++;
+                }
+            });
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('resultsContainer').classList.remove('hidden');
+            document.getElementById('scoreDisplay').innerHTML = `${score}/${questions.length}`;
+            document.getElementById('scoreText').innerHTML = `Aap ka score hai: ${percentage}%<br><small style="color: #999;">Challo padhne jaoo!!!</small>`;
+        }
+ 
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(null);
+            quizComplete = false;
+            document.getElementById('quizContainer').classList.remove('hidden');
+            document.getElementById('resultsContainer').classList.add('hidden');
+            loadQuestion();
+        }
+ 
+        // Keyboard navigation support
+        document.addEventListener('keydown', function(event) {
+            if (quizComplete) return;
+            
+            if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                nextQuestion();
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                previousQuestion();
+            }
+        });
+ 
+        // Touch swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+ 
+        document.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        }, false);
+ 
+        document.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, false);
+ 
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (!quizComplete) {
+                if (diff > swipeThreshold) {
+                    // Swiped left - next question
+                    nextQuestion();
+                } else if (diff < -swipeThreshold) {
+                    // Swiped right - previous question
+                    previousQuestion();
+                }
+            }
+        }
+ 
+        // Prevent double tap zoom
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+ 
+        // Initialize
+        document.getElementById('totalQuestions').innerHTML = questions.length;
+        loadQuestion();
+    </script>
+</body>
+</html>
